@@ -383,6 +383,9 @@ class VideoController with ChangeNotifier implements DanmakuSettingsSource, Play
   PlayerStatus _status = PlayerStatus.idle;
   PlayerStatus get status => _status;
   bool _playerListenerBound = false;
+  bool _autoPortraitEntryAttempted = false;
+  Worker? _autoPortraitWorker;
+  Timer? _autoPortraitEntryTimer;
   String? _lastPlayerErrorSignature;
   DateTime? _lastPlayerErrorAt;
   final isVertical = false.obs;
@@ -531,6 +534,16 @@ class VideoController with ChangeNotifier implements DanmakuSettingsSource, Play
 
   void _initPagesConfig() {
     _danmakuManager.setupWorkers();
+
+    // A confirmed portrait live source opens straight into the full-screen
+    // portrait room. Only one automatic attempt is made per room so leaving
+    // full-screen by hand never traps the viewer in a re-entry loop.
+    _autoPortraitWorker = ever(_playerManager.isVerticalVideo, (vertical) {
+      if (vertical == true) _maybeAutoEnterPortraitFullscreen();
+    });
+    if (_playerManager.isVerticalVideo.value) {
+      _maybeAutoEnterPortraitFullscreen();
+    }
 
     if (allowScreenKeepOn) WakelockPlus.enable();
 
@@ -708,6 +721,37 @@ class VideoController with ChangeNotifier implements DanmakuSettingsSource, Play
     notifyListeners();
   }
 
+  void _maybeAutoEnterPortraitFullscreen() {
+    if (_isDisposed || _autoPortraitEntryAttempted) return;
+    final settings = _settingsService.player;
+    if (!settings.autoEnterPortraitFullscreen.v) return;
+    if (!Platform.isAndroid) return;
+    if (!_playerManager.isVerticalVideo.value) return;
+    if (!_livePlayController.state.value.room.success) return;
+    final manager = GlobalPlayerService.instance.player;
+    if (manager.isInPip.value || manager.isPipPreparing.value) return;
+    if (_livePlayController.state.value.ui.screenMode != VideoMode.normal) return;
+    if (manager.isSystemFullscreen.value || manager.isWindowFullscreen.value) return;
+    if (!canEnterPortraitPanelFullscreen(
+      isPortraitSource: _playerManager.isVerticalVideo.value,
+      adaptationEnabled: settings.enablePortraitStreamAdaptation.v,
+      adaptiveHeightEnabled: settings.portraitAdaptiveHeight.v,
+      compatibilityLayout: settings.portraitLayoutMode == PortraitLayoutMode.compatibility,
+      mobilePlatform: Platform.isAndroid,
+    )) {
+      return;
+    }
+    _autoPortraitEntryAttempted = true;
+    // Wait for the room route and the first frame to settle so the
+    // fullscreen transition runs from a visible room instead of during setup.
+    _autoPortraitEntryTimer?.cancel();
+    _autoPortraitEntryTimer = Timer(const Duration(milliseconds: 400), () {
+      _autoPortraitEntryTimer = null;
+      if (_isDisposed) return;
+      unawaited(enterPortraitFullScreen());
+    });
+  }
+
   void initPlayerListener() {
     if (_playerListenerBound || _isDisposed) return;
     _playerListenerBound = true;
@@ -727,6 +771,7 @@ class VideoController with ChangeNotifier implements DanmakuSettingsSource, Play
         if (_isDisposed) return;
         if (playing) {
           _setStatus(PlayerStatus.playing);
+          _maybeAutoEnterPortraitFullscreen();
         } else if (_playerManager.hasError.value) {
           _setStatus(PlayerStatus.error);
         }
@@ -1676,17 +1721,28 @@ class VideoController with ChangeNotifier implements DanmakuSettingsSource, Play
   /// The room's own danmaku surface: the pool this controller owns, drawn by the
   /// shared renderer with the room's overrides.
   @override
-  Widget? buildDanmakuSurface(BuildContext context) => PlayerDanmakuSurface(
-    key: danmuKey,
-    controller: danmakuController,
-    settings: this,
-    isVerticalVideo: _playerManager.isVerticalVideo.value,
-  );
+  Widget? buildDanmakuSurface(BuildContext context) {
+    // The dedicated portrait fullscreen room draws chat as a Douyin-style
+    // bottom-left overlay instead of the horizontal scrolling barrage.
+    if (_livePlayController.state.value.ui.screenMode == VideoMode.portraitFullscreen) {
+      return null;
+    }
+    return PlayerDanmakuSurface(
+      key: danmuKey,
+      controller: danmakuController,
+      settings: this,
+      isVerticalVideo: _playerManager.isVerticalVideo.value,
+    );
+  }
 
   @override
   void dispose() {
     if (_isDisposed) return;
     _epgLoadEpoch++;
+    _autoPortraitWorker?.dispose();
+    _autoPortraitWorker = null;
+    _autoPortraitEntryTimer?.cancel();
+    _autoPortraitEntryTimer = null;
     _setStatus(PlayerStatus.disposed);
 
     _playerManager.detachVideoController(this);
