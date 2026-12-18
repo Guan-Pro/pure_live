@@ -9,6 +9,7 @@ import 'package:pure_live/core/platform/platform_utils.dart';
 import 'package:pure_live/domains/live/presentation/playback/states/ui_state.dart';
 import 'package:pure_live/core/player/core/portrait_stream_support.dart';
 import 'package:pure_live/domains/live/presentation/playback/widgets/danmaku/danmaku_tab.dart';
+import 'package:pure_live/domains/live/presentation/playback/widgets/danmaku/douyin_danmaku_overlay.dart';
 import 'package:pure_live/domains/live/presentation/playback/widgets/layout/live_play_video.dart';
 import 'package:pure_live/domains/live/presentation/playback/widgets/video_player/picture_cover.dart';
 import 'package:pure_live/domains/live/presentation/playback/widgets/layout/live_play_header.dart';
@@ -728,7 +729,15 @@ class LivePlayContent extends StatelessWidget {
       return Stack(
         key: const ValueKey('portrait-panel-fullscreen'),
         fit: StackFit.expand,
-        children: [presentation, const PortraitFullscreenEntryHint()],
+        children: [
+          presentation,
+          // Douyin-style live comments in the bottom-left corner. It ignores
+          // pointer events so player gestures and controls stay responsive.
+          Positioned.fill(
+            child: IgnorePointer(child: DouyinDanmakuOverlay(controller: controller)),
+          ),
+          const PortraitFullscreenEntryHint(),
+        ],
       );
     });
   }
