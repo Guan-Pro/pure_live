@@ -251,6 +251,7 @@ class PlayerSettingsController extends GetxController {
   // device orientation and from the global danmaku style.
   final RxBool enablePortraitStreamAdaptation = hiveBool('enablePortraitStreamAdaptation', true);
   final RxBool portraitAdaptiveHeight = hiveBool('portraitAdaptiveHeight', true);
+  final RxBool autoEnterPortraitFullscreen = hiveBool('autoEnterPortraitFullscreen', true);
   final RxString portraitLayoutModeName = hiveString('portraitLayoutMode', PortraitLayoutMode.balanced.name);
   final RxString portraitFullscreenPolicyName = hiveString(
     'portraitFullscreenPolicy',
@@ -420,6 +421,7 @@ class PlayerSettingsController extends GetxController {
   void resetPortraitStreamSettings() {
     enablePortraitStreamAdaptation.v = true;
     portraitAdaptiveHeight.v = true;
+    autoEnterPortraitFullscreen.v = true;
     portraitLayoutModeName.v = PortraitLayoutMode.balanced.name;
     portraitFullscreenPolicyName.v = PortraitFullscreenPolicy.followSource.name;
     portraitFullscreenDisplayModeName.v = PortraitFullscreenDisplayMode.ambient.name;
@@ -507,6 +509,7 @@ class PlayerSettingsController extends GetxController {
       'useHardStopOnExit': useHardStopOnExit.v,
       'enablePortraitStreamAdaptation': enablePortraitStreamAdaptation.v,
       'portraitAdaptiveHeight': portraitAdaptiveHeight.v,
+      'autoEnterPortraitFullscreen': autoEnterPortraitFullscreen.v,
       'portraitLayoutMode': portraitLayoutMode.name,
       'portraitFullscreenPolicy': portraitFullscreenPolicy.name,
       'portraitFullscreenDisplayMode': portraitFullscreenDisplayMode.name,
@@ -559,6 +562,7 @@ class PlayerSettingsController extends GetxController {
       'useHardStopOnExit': typed<bool>(json['useHardStopOnExit'] ?? false),
       'enablePortraitStreamAdaptation': typed<bool>(json['enablePortraitStreamAdaptation'] ?? true),
       'portraitAdaptiveHeight': typed<bool>(json['portraitAdaptiveHeight'] ?? true),
+      'autoEnterPortraitFullscreen': typed<bool>(json['autoEnterPortraitFullscreen'] ?? true),
       'portraitLayoutModeName': typed<String>(
         _enumName(PortraitLayoutMode.values, json['portraitLayoutMode'], PortraitLayoutMode.balanced),
       ),
@@ -607,6 +611,7 @@ class PlayerSettingsController extends GetxController {
     useHardStopOnExit.v = parsed['useHardStopOnExit'];
     enablePortraitStreamAdaptation.v = parsed['enablePortraitStreamAdaptation'];
     portraitAdaptiveHeight.v = parsed['portraitAdaptiveHeight'];
+    autoEnterPortraitFullscreen.v = parsed['autoEnterPortraitFullscreen'];
     portraitLayoutModeName.v = parsed['portraitLayoutModeName'];
     portraitFullscreenPolicyName.v = parsed['portraitFullscreenPolicyName'];
     portraitFullscreenDisplayModeName.v = parsed['portraitFullscreenDisplayModeName'];
@@ -659,6 +664,7 @@ class PlayerSettingsController extends GetxController {
       'useHardStopOnExit': player['useHardStopOnExit'] ?? false,
       'enablePortraitStreamAdaptation': player['enablePortraitStreamAdaptation'] ?? true,
       'portraitAdaptiveHeight': player['portraitAdaptiveHeight'] ?? true,
+      'autoEnterPortraitFullscreen': player['autoEnterPortraitFullscreen'] ?? true,
       'portraitLayoutMode': _enumName(
         PortraitLayoutMode.values,
         player['portraitLayoutMode'],
