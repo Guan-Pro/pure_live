@@ -77,6 +77,14 @@ class PortraitLiveSettingsPage extends StatelessWidget {
                 },
               ),
             ),
+            if (Platform.isAndroid)
+              context.buildSwitchTile(
+                icon: Icons.fullscreen_rounded,
+                title: i18n('portrait_auto_fullscreen'),
+                subtitle: i18n('portrait_auto_fullscreen_desc'),
+                isLong: true,
+                value: settings.autoEnterPortraitFullscreen,
+              ),
             Obx(
               () => context.buildTile(
                 icon: Icons.fullscreen_rounded,
