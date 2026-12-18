@@ -16,6 +16,7 @@ import 'package:pure_live/domains/live/presentation/playback/widgets/layout/live
 import 'package:pure_live/domains/live/presentation/playback/controllers/live_play_controller.dart';
 import 'package:pure_live/domains/live/presentation/playback/widgets/resolution_selector/resolutions_row.dart';
 import 'package:pure_live/domains/live/presentation/playback/widgets/layout/portrait_fullscreen_interaction.dart';
+import 'package:pure_live/domains/live/presentation/playback/widgets/layout/portrait_fullscreen_host_badge.dart';
 import 'package:pure_live/domains/live/domain/global_player_service.dart';
 import 'package:pure_live/domains/live/data/platforms/sites.dart';
 
@@ -737,6 +738,10 @@ class LivePlayContent extends StatelessWidget {
             child: IgnorePointer(child: DouyinDanmakuOverlay(controller: controller)),
           ),
           const PortraitFullscreenEntryHint(),
+          // Douyin-style host avatar + name at the top-left, where the phone's
+          // status bar clock would normally sit. Ignores pointers so playback
+          // gestures and controls remain responsive.
+          PortraitFullscreenHostBadge(controller: controller),
         ],
       );
     });
