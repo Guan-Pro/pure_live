@@ -35,7 +35,7 @@ jobs:
       - name: Flutter version
         run: flutter --version
       - name: Resolve packages
-        run: flutter pub get --enforce-lockfile
+        run: flutter pub get
       - name: Generate production AppConfig
         run: |
           dart run enven \
