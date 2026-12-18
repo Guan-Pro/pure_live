@@ -1546,6 +1546,7 @@ class VideoController with ChangeNotifier implements DanmakuSettingsSource, Play
     try {
       _livePlayController.setPortraitFullScreen();
       await WindowService().doEnterFullScreen();
+      await WindowService().showPortraitFullscreenStatusBar();
       final stillEligible = canEnterPortraitPanelFullscreen(
         isPortraitSource: _playerManager.isVerticalVideo.value,
         adaptationEnabled: settings.enablePortraitStreamAdaptation.v,
