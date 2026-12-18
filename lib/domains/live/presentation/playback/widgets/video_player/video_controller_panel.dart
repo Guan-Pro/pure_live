@@ -239,8 +239,13 @@ class _VideoControllerPanelState extends State<VideoControllerPanel> {
                     isVerticalVideo: manager.isVerticalVideo.value,
                     mode: SettingsService.to.player.portraitDanmakuMode,
                   );
+                  // In the dedicated portrait fullscreen layout chat is drawn
+                  // as Douyin-style bottom-left comments, so the legacy
+                  // scrolling top barrage must not stay over the picture.
+                  final hideForPortraitFullscreen =
+                      controller.livePlayController.state.value.ui.screenMode == VideoMode.portraitFullscreen;
                   return Offstage(
-                    offstage: controller.hideDanmaku.value || hideForPortrait,
+                    offstage: controller.hideDanmaku.value || hideForPortrait || hideForPortraitFullscreen,
                     child: PlayerDanmakuSurface(
                       key: controller.danmuKey,
                       controller: controller.danmakuController,
@@ -249,6 +254,7 @@ class _VideoControllerPanelState extends State<VideoControllerPanel> {
                     ),
                   );
                 }),
+
                 GestureDetector(
                   // Opaque on purpose: this detector is what reveals and hides
                   // the bars, and its only child is the shared gesture layer,
@@ -419,51 +425,60 @@ class TopActionBar extends StatelessWidget {
                 height: barHeight,
                 child: Row(
                   children: [
-                    for (final slot in resolveTopActionLeadingSlots(
-                      fullscreen: GlobalPlayerService.instance.player.fullscreenUI,
-                      android: PlatformUtils.isAndroid,
-                    ))
-                      switch (slot) {
-                        TopActionLeadingSlot.back => BackButton(controller: controller),
-                        TopActionLeadingSlot.datetime => const DatetimeInfo(key: ValueKey('fullscreen-leading-time')),
-                        TopActionLeadingSlot.battery => BatteryInfo(
-                          key: const ValueKey('fullscreen-leading-battery'),
-                          controller: controller,
-                        ),
-                      },
-
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                    if (!portraitFullscreen)
+                      Expanded(
+                        child: Row(
                           children: [
-                            Text(
-                              _liveRoomTitle(controller.room),
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.t16.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                decoration: TextDecoration.none,
-                              ),
-                            ),
-                            if (_liveProgramme(controller.room) case final programme?) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                "${i18n('now_playing')}: $programme",
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.85),
-                                  decoration: TextDecoration.none,
+                            for (final slot in resolveTopActionLeadingSlots(
+                              fullscreen: GlobalPlayerService.instance.player.fullscreenUI,
+                              android: PlatformUtils.isAndroid,
+                            ))
+                              switch (slot) {
+                                TopActionLeadingSlot.back => BackButton(controller: controller),
+                                TopActionLeadingSlot.datetime => const DatetimeInfo(key: ValueKey('fullscreen-leading-time')),
+                                TopActionLeadingSlot.battery => BatteryInfo(key: const ValueKey('fullscreen-leading-battery'), controller: controller),
+                              },
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _liveRoomTitle(controller.room),
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTextStyles.t16.copyWith(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        decoration: TextDecoration.none,
+                                      ),
+                                    ),
+                                    if (_liveProgramme(controller.room) case final programme?) ...[
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        "${i18n('now_playing')}: $programme",
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: Colors.white.withValues(alpha: 0.85),
+                                          decoration: TextDecoration.none,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
                               ),
-                            ],
+                            ),
                           ],
                         ),
-                      ),
-                    ),
+                      )
+                    else
+                      // The persistent host badge owns the top-left corner in
+                      // portrait fullscreen; keep top controls right-aligned
+                      // instead of colliding with it.
+                      const Spacer(),
 
+                    // Keep the remaining schedule/trailing actions anchored right.
                     if (controller.room.platform == Sites.iptvSite)
                       IconButton(
                         icon: const Icon(Icons.assignment_outlined),
