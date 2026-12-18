@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show Color;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
@@ -119,6 +120,25 @@ class WindowService {
     // its frameless guard) and the mobile immersive switch itself.
     await fullscreenDriver.initialize();
     await _applyPresentation(PresentationRequest.fullscreen());
+  }
+
+  /// Portrait live fullscreen keeps the phone's status bar visible (Douyin
+  /// style) while hiding the bottom navigation bar. The video stays behind
+  /// the transparent status bar and uses light icons.
+  Future<void> showPortraitFullscreenStatusBar() async {
+    if (!Platform.isAndroid) return;
+    await SystemChrome.setEnabledSystemUIMode(
+      SystemUiMode.manual,
+      overlays: const [SystemUiOverlay.top],
+    );
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Color(0x00000000),
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+        systemStatusBarContrastEnforced: false,
+      ),
+    );
   }
 
   Future<void> doExitFullScreen() async {
