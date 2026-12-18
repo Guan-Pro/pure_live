@@ -7,13 +7,13 @@ on:
         description: 构建类型（debug 更快，release 体积更小）
         required: true
         type: choice
-        default: debug
+        default: release
         options:
-          - debug
           - release
+          - debug
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -48,11 +48,11 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$BUILD_TYPE" == "release" ]]; then
-            flutter build apk --release
-            cp build/app/outputs/flutter-apk/app-release.apk "purelive-custom-${BUILD_TYPE}.apk"
+            flutter build apk --release --target-platform android-arm64
+            cp build/app/outputs/flutter-apk/app-release.apk "purelive-custom-release-arm64.apk"
           else
-            flutter build apk --debug
-            cp build/app/outputs/flutter-apk/app-debug.apk "purelive-custom-${BUILD_TYPE}.apk"
+            flutter build apk --debug --target-platform android-arm64
+            cp build/app/outputs/flutter-apk/app-debug.apk "purelive-custom-debug-arm64.apk"
           fi
           ls -lh purelive-custom-*.apk
       - name: Upload APK
@@ -62,3 +62,19 @@ jobs:
           path: purelive-custom-*.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Publish APK to GitHub Release
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_TYPE: ${{ inputs.build_type }}
+        run: |
+          set -euo pipefail
+          TAG="android-custom"
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "纯粹直播 二次修改版（安卓 APK）" \
+              --notes "自动构建的安卓安装包。包名 com.jackwener.purelive；使用调试密钥签名，仅个人安装体验。包含：竖屏直播间自动全屏、抖音式左下角弹幕。"
+          fi
+          gh release upload "$TAG" purelive-custom-*.apk --repo "$GITHUB_REPOSITORY" --clobber
+
