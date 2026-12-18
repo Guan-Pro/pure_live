@@ -1822,6 +1822,8 @@
   "portrait_presentation_group": "全屏、小窗与弹幕",
   "landscape_danmaku_height": "上下分屏时弹幕区高度",
   "landscape_danmaku_height_desc": "展开状态下横屏直播改为上下分屏时，弹幕区保留的高度；旋转屏幕后视频不会再挤占弹幕空间",
+  "portrait_auto_fullscreen": "进入竖屏直播间自动全屏",
+  "portrait_auto_fullscreen_desc": "识别到竖屏直播源后直接进入全屏，弹幕以抖音式左下角字幕显示；每个房间只自动进入一次",
   "portrait_fullscreen_policy": "进入全屏时的方向",
   "portrait_fullscreen_policy_desc": "大屏和分屏设备自动交给系统布局，手机可跟随直播源",
   "portrait_fullscreen_follow_source": "跟随直播源（推荐）",
