@@ -1822,6 +1822,8 @@
   "portrait_presentation_group": "Fullscreen, PiP and danmaku",
   "landscape_danmaku_height": "Danmaku panel height when stacked",
   "landscape_danmaku_height_desc": "Height reserved for the danmaku list when a landscape stream stacks below the video in an unfolded window; keeps the list usable after rotating the screen",
+  "portrait_auto_fullscreen": "Auto fullscreen for portrait rooms",
+  "portrait_auto_fullscreen_desc": "Enter fullscreen directly for a portrait live source and show chat as Douyin-style comments in the bottom-left corner; only once per room",
   "portrait_fullscreen_policy": "Fullscreen orientation",
   "portrait_fullscreen_policy_desc": "Large and multi-window displays remain adaptive; phones may follow the source",
   "portrait_fullscreen_follow_source": "Follow source (recommended)",
